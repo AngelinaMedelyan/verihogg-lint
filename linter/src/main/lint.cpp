@@ -202,29 +202,7 @@ auto main(int argc, const char** argv) -> int {
   }
 
   const int kSlArgc = static_cast<int>(slArgv.size());
-
-  // Перехватываем вывод парсера Surelog, чтобы поймать фатальные ошибки
-  // (например, отсутствие UVM)
-  std::stringstream sl_capture;
-  auto* old_out = std::cout.rdbuf(sl_capture.rdbuf());
-  auto* old_err = std::cerr.rdbuf(sl_capture.rdbuf());
-
   const bool kSuccess = clp->parseCommandLine(kSlArgc, slArgv.data());
-
-  std::cout.rdbuf(old_out);
-  std::cerr.rdbuf(old_err);
-
-  bool has_fatal_errors = false;
-  std::string sl_line;
-  std::istringstream sl_iss(sl_capture.str());
-  while (std::getline(sl_iss, sl_line)) {
-    if (sl_line.find("[ERROR") != std::string::npos ||
-        sl_line.find("[FATAL") != std::string::npos ||
-        sl_line.find("error:") != std::string::npos) {
-      has_fatal_errors = true;
-    }
-    std::cerr << sl_line << "\n";
-  }
 
   if (clp->help()) {
     return 0;
@@ -246,39 +224,39 @@ auto main(int argc, const char** argv) -> int {
   SL::scompiler* compiler = nullptr;
   vpiHandle uhdmDesign = nullptr;
 
-  std::stringstream compiler_capture;
-  old_out = std::cout.rdbuf(compiler_capture.rdbuf());
-  old_err = std::cerr.rdbuf(compiler_capture.rdbuf());
-
   try {
     compiler = start_compiler(clp.get());
     theDesign = get_design(compiler);
     uhdmDesign = get_uhdm_design(compiler);
   } catch (const std::exception& e) {
-    std::cout.rdbuf(old_out);
-    std::cerr.rdbuf(old_err);
     std::cerr << "Compiler error: " << e.what() << '\n';
     return 1;
   }
 
-  std::cout.rdbuf(old_out);
-  std::cerr.rdbuf(old_err);
-
-  std::istringstream compiler_iss(compiler_capture.str());
-  while (std::getline(compiler_iss, sl_line)) {
-    if (sl_line.find("[ERROR") != std::string::npos ||
-        sl_line.find("[FATAL") != std::string::npos ||
-        sl_line.find("error:") != std::string::npos) {
-      has_fatal_errors = true;
-    }
-    std::cerr << sl_line << "\n";
+  if (theDesign == nullptr || uhdmDesign == nullptr) {
+    std::cerr << "No design created\n";
+    return 1;
   }
 
-  if (theDesign == nullptr || has_fatal_errors) {
-    if (!has_fatal_errors) {
-      std::cerr << "No design created" << '\n';
+  {
+    uint32_t non_uvm_errors = 0;
+    for (const auto& err : errors->getErrors()) {
+      if (uvm_dir.has_value() && !err.getLocations().empty()) {
+        const std::string_view path = SL::FileSystem::getInstance()->toPath(
+            err.getLocations().front().m_fileId);
+        if (uvm::IsUvmFile(path, *uvm_dir)) {
+          continue;
+        }
+      }
+      non_uvm_errors++;
     }
-    return 1;
+
+    if (non_uvm_errors > 0) {
+      errors->printMessages(clp->muteStdout());
+      std::cerr << "Compilation failed with " << non_uvm_errors
+                << " error(s)\n";
+      return 1;
+    }
   }
 
   const bool kNeedCollector =
@@ -326,8 +304,8 @@ auto main(int argc, const char** argv) -> int {
   }
 
   std::stringstream captured_out;
-  old_out = std::cout.rdbuf(captured_out.rdbuf());
-  old_err = std::cerr.rdbuf(captured_out.rdbuf());
+  auto* old_out = std::cout.rdbuf(captured_out.rdbuf());
+  auto* old_err = std::cerr.rdbuf(captured_out.rdbuf());
   printErrors->printMessages(false);
   std::cout.rdbuf(old_out);
   std::cerr.rdbuf(old_err);
