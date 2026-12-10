@@ -20,6 +20,7 @@
 #include "rules/assignment_pattern_values.h"
 #include "rules/circular_inheritance.h"
 #include "rules/class_variable_lifetime.h"
+#include "rules/clocking_block_named.h"
 #include "rules/concatenation_multiplier.h"
 #include "rules/constraint_implemention_scope.h"
 #include "rules/covergroup_expression.h"
@@ -254,6 +255,9 @@ const auto allRules = std::to_array<Rule>({
      .description =
          "Instance  of checker is not allowed in procedural code of checker",
      .check = CheckIllegalCheckerInstance},
+    {.idName = "CLOCKING_BLOCK_NAMED",
+     .description = "A clocking block must be named",
+     .check = CheckClockingBlockNamed},
 });
 
 constexpr size_t AllRulesSize = allRules.size();
