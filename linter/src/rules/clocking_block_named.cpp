@@ -6,14 +6,17 @@
 #include <Surelog/SourceCompile/SymbolTable.h>
 #include <Surelog/SourceCompile/VObjectTypes.h>
 
+#include <cstdint>
+
 #include "main/lint_rules.h"
+#include "rules/clocking_block_named.h"
 #include "utils/location_utils.h"
 
 namespace {
 
 namespace SL = SURELOG;
 
-enum class HeaderKind { kNone, kName, kEvent };
+enum class HeaderKind : std::uint8_t { kNone, kName, kEvent };
 
 HeaderKind ScanHeader(const SL::FileContent* fc, SL::NodeId node) {
   if (node == SL::InvalidNodeId) {
