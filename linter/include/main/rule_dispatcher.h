@@ -80,6 +80,7 @@
 #include "rules/scalar_assignment_pattern.h"
 #include "rules/select_in_event_control.h"
 #include "rules/select_in_weight.h"
+#include "rules/semaphore_extend.h"
 #include "rules/system_function_arguments.h"
 #include "rules/target_unpacked_array_concatenation.h"
 #include "rules/task_implemention_scope.h"
@@ -258,6 +259,9 @@ const auto allRules = std::to_array<Rule>({
     {.idName = "CLOCKING_BLOCK_NAMED",
      .description = "A clocking block must be named",
      .check = CheckClockingBlockNamed},
+    {.idName = "SEMAPHORE_EXTEND",
+     .description = "Do not extend the semaphore class",
+     .check = CheckSemaphoreExtend},
 });
 
 constexpr size_t AllRulesSize = allRules.size();

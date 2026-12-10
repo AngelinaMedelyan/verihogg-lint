@@ -89,6 +89,7 @@ enum LintIdEnum : uint16_t {
   LINT_UNDECLARED_CHECKER,
   LINT_ILLEGAL_CHECKER_INSTANCE,
   LINT_CLOCKING_BLOCK_NAMED,
+  LINT_SEMAPHORE_EXTEND,
 };
 // NOLINTEND(cppcoreguidelines-use-enum-class)
 
@@ -315,6 +316,8 @@ inline constexpr std::array kLintRules = {
                  .text = "Illegal checker instance %s"},
     LintRuleInfo{.type = LINT_CLOCKING_BLOCK_NAMED,
                  .text = "Clocking block must be named"},
+    LintRuleInfo{.type = LINT_SEMAPHORE_EXTEND,
+                 .text = "Do not extend the semaphore class"},
 };
 
 inline void RegisterLintRules() {

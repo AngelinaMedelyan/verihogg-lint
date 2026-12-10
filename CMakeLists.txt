@@ -234,6 +234,7 @@ set(LINTER_SRC
     linter/src/rules/undeclared_checker.cpp
     linter/src/rules/illegal_checker_instance.cpp
     linter/src/rules/clocking_block_named.cpp
+    linter/src/rules/semaphore_extend.cpp
     linter/src/fix/source_manager.cpp
     linter/src/fix/replacement.cpp
     linter/src/fix/suggestion_printer.cpp
